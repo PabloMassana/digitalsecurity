@@ -1,8 +1,11 @@
+const database = _getEnv("APP_DB");
+const username = _getEnv("APP_USER");
+const password = _getEnv("APP_PASSWORD");
+if (!database || !username || !password) throw new Error("Configura las credenciales de la aplicación en .env.");
 
-const dbname = "digitalsecurity";
-const appDb = db.getSiblingDB(dbname);
+const appDb = db.getSiblingDB(database);
 appDb.createUser({
-  user: "app_user",
-  pwd: "otraClaveSegura123",
-  roles: [{role: "readWrite", db: dbname}],
+  user: username,
+  pwd: password,
+  roles: [{ role: "readWrite", db: database }]
 });

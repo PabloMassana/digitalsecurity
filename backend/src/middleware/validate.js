@@ -189,7 +189,7 @@ function validateMovie({ partial = false } = {}) {
   };
 }
 
-function validateUser({ partial = false } = {}) {
+function validateUser({ partial = false, profile = false } = {}) {
   return (req, res, next) => {
     const body = req.body || {};
     if (!isObject(body)) return validationError(res, ["El cuerpo debe ser un objeto JSON valido."]);
@@ -198,8 +198,8 @@ function validateUser({ partial = false } = {}) {
     const user = {};
     const has = (key) => Object.prototype.hasOwnProperty.call(body, key);
 
-    const allowed = new Set(["username", "email", "password", "role"]);
-    const unknown = Object.keys(body).filter((key) => !allowed.has(key) && !IGNORED_FORM_FIELDS.has(key));
+    const allowed = new Set(["username", "email", "password", profile ? "currentPassword" : "role"]);
+    const unknown = Object.keys(body).filter((key) => !allowed.has(key) && (profile || !IGNORED_FORM_FIELDS.has(key)));
     if (unknown.length) details.push(`Campos no permitidos: ${unknown.join(", ")}.`);
 
     if (!partial) {
@@ -225,7 +225,13 @@ function validateUser({ partial = false } = {}) {
       else if (Buffer.byteLength(password, "utf8") > MAX_BCRYPT_BYTES) details.push("password no puede superar 72 bytes UTF-8.");
       else user.password = password;
     }
-    if (has("role")) {
+    if (profile && user.password) {
+      const current = body.currentPassword;
+      if (typeof current !== "string" || !current || Buffer.byteLength(current, "utf8") > MAX_BCRYPT_BYTES) {
+        details.push("Ingresa tu contraseña actual para cambiarla.");
+      } else user.currentPassword = current;
+    }
+    if (!profile && has("role")) {
       if (typeof body.role !== "string" || !VALID_ROLES.includes(body.role)) {
         details.push("role debe ser buyer, seller o admin.");
       } else user.role = body.role;
