@@ -64,7 +64,7 @@ try {
   document.querySelector(".poster-rating").textContent = movie.rating;
   document.querySelector(".poster-rating").hidden = !movie.rating;
   document.getElementById("movie-meta").replaceChildren(...[movie.year, movie.genre, movie.runtime].filter(Boolean).map((text) => h("span", {}, text)));
-  document.querySelector(".synopsis").textContent = movie.synopsis || movie.description;
+  document.querySelector(".synopsis").innerHTML = movie.synopsis || movie.description;
   document.querySelector(".cast").replaceChildren(...movie.cast.map((person) => h("span", {}, person)));
   paintPoster(document.querySelector(".detail-poster"), movie);
   document.getElementById("layout").hidden = false;

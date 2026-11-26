@@ -37,8 +37,8 @@ services:
 
     volumes:
       - uploads_data:/app/uploads
-    ports:
-      - "5000:5000"
+            ports:
+      - "5001:5000"
 
 volumes:
   mongo_data:
