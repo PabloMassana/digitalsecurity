@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Tu lista personal de películas del Videoclub Nocturno."
+    />
+    <title>Mi lista | Videoclub Nocturno</title>
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/Lista.css" />
+    <link rel="stylesheet" href="css/Catalogo.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <header class="site-header">
+        <a class="logo" href="Home.html" aria-label="Videoclub Nocturno, catálogo">
+          <span>VIDEOCLUB</span>
+          <strong>NOCTURNO</strong>
+        </a>
+        <nav aria-label="Navegación principal">
+          <a href="Home.html">Inicio</a>
+          <a href="Catalogo.html">Catálogo</a>
+          <a href="Lista.html" aria-current="page">Mi lista<span id="list-count"></span></a>
+          <a href="Admin-Usuario.html" data-admin-link hidden>Usuarios</a>
+          <a href="actualizar-usuario.html" data-profile-link hidden>Mi perfil</a>
+          <a href="Login.html" data-session-link>Entrar</a>
+        </nav>
+      </header>
+
+      <main class="page list-page">
+        <section class="page-title" aria-labelledby="list-title">
+          <p class="eyebrow">Tu estantería personal</p>
+          <h1 id="list-title">Mi lista</h1>
+          <p>Las cintas que no quieres devolver todavía.</p>
+        </section>
+
+        <p id="list-message" role="status">Cargando tu lista…</p>
+        <section id="favorites-grid" class="movie-grid" aria-label="Películas favoritas"></section>
+        <section class="empty tape-empty" aria-labelledby="empty-title" hidden>
+          <div class="tape-illustration" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </div>
+          <h2 id="empty-title">Tu estantería está vacía</h2>
+          <p>Explora el catálogo y guarda tus próximas sesiones nocturnas.</p>
+          <a class="primary-button" href="Catalogo.html">Buscar una película</a>
+        </section>
+      </main>
+
+      <footer>
+        <div class="footer-logo">VN</div>
+        <p>POR FAVOR, SÉ AMABLE.<br /><b>REBOBINA.</b></p>
+        <span>© 1989—2026<br />ABIERTO TODAS LAS NOCHES</span>
+      </footer>
+    </div>
+    <script type="module" src="js/lista.js"></script>
+  </body>
+</html>
