@@ -206,17 +206,16 @@ footer > span { text-align: right; line-height: 1.8; }
 .search-box:focus-within { border-color: var(--cyan); box-shadow: 0 8px 15px -12px var(--cyan); }
 .search-box svg { width: 19px; fill: none; stroke: var(--pink); stroke-width: 2; }
 .search-box input { width: 100%; outline: 0; border: 0; background: none; color: #fff; }
-.role-filter > span { display: block; margin-bottom: 8px; color: #716975; font-size: 8px; letter-spacing: 0.18em; }
-.role-filter button {
+.role-filter > label { display: block; margin-bottom: 8px; color: #a9a0ad; font-size: 8px; letter-spacing: 0.18em; }
+.role-filter button, .role-filter select {
   border: 1px solid #423a45;
   padding: 9px 13px;
-  color: #89818b;
+  color: #c4bbc7;
   background: #151119;
   text-transform: uppercase;
   font-size: 9px;
 }
 .role-filter button:hover { color: #fff; }
-.role-filter button.active { position: relative; color: #120e15; border-color: var(--yellow); background: var(--yellow); }
 
 .users-table-wrap {
   overflow-x: auto;

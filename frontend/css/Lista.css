@@ -4,6 +4,11 @@
     font-family: "Special Elite", monospace;
 }
 
+#favorites-grid .primary-button {
+    margin: 12px 0 0;
+    cursor: pointer;
+}
+
 .list-page .page-title {
     width: 100%;
 }

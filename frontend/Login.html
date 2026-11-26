@@ -80,22 +80,21 @@
             </p>
 
             <nav class="auth-tabs" aria-label="Tipo de acceso">
-              <a href="/login" class="active" aria-current="page"
+              <a href="Login.html" class="active" aria-current="page"
                 >Ya soy miembro</a
               >
               <!-- para cuando este registro -->
-              <a href="/registro">Quiero registrarme</a>
+              <a href="Registro.html">Quiero registrarme</a>
             </nav>
 
-            <!-- Conecta con tu backend: cambia action y method según tu API -->
-            <form class="auth-form" action="/login" method="post">
+            <form class="auth-form" method="post">
               <label>
-                <span>Correo electrónico</span>
+                <span>Correo o nombre de usuario</span>
                 <input
-                  type="email"
-                  name="email"
+                  type="text"
+                  name="identifier"
                   placeholder="socio@nocturno.club"
-                  autocomplete="email"
+                  autocomplete="username"
                   required
                 />
               </label>
@@ -107,12 +106,10 @@
                   name="password"
                   placeholder="••••••••"
                   autocomplete="current-password"
-                  minlength="6"
                   required
                 />
               </label>
 
-              <!-- Mensaje de error del backend: quita el atributo hidden para mostrarlo -->
               <p class="auth-error" role="alert" hidden></p>
 
               <button class="auth-submit" type="submit">
@@ -125,7 +122,7 @@
 
             <p class="auth-switch">
               <span>¿Todavía no tienes carnet?</span>
-              <a href="/registro">Regístrate aquí</a>
+              <a href="Registro.html">Regístrate aquí</a>
             </p>
           </div>
 
@@ -137,5 +134,6 @@
       </main>
     </div>
     <script src="js/crt.js"></script>
+    <script type="module" src="js/account.js"></script>
   </body>
 </html>

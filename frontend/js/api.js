@@ -1,15 +1,31 @@
 import { Session } from "./session.js";
-import { mock } from "./mock.js";
 
-export const CONFIG = { API: "/api", MOCK: true };   // MOCK = false cuando el backend responda
+export const API_ORIGIN = "http://localhost:5001";
 
-export async function api(path, { method = "GET", body } = {}) {
-  if (CONFIG.MOCK) return mock(path, method, body);
-  const s = Session.get(), headers = {};
-  if (s && s.token) headers.Authorization = "Bearer " + s.token;
-  if (body && !(body instanceof FormData)) { headers["Content-Type"] = "application/json"; body = JSON.stringify(body); }
-  const r = await fetch(CONFIG.API + path, { method, headers, body });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || "Error " + r.status);
+export async function api(path, { method = "GET", body, auth = false } = {}) {
+  const token = auth ? Session.get()?.token : null;
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body && !(body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(body);
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_ORIGIN}/api${path}`, { method, headers, body });
+  } catch {
+    throw new Error("No se pudo conectar con el videoclub. Intenta de nuevo.");
+  }
+
+  if (response.status === 204) return;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (auth && response.status === 401 && Session.get()?.token === token) Session.clear();
+    const message = data.details?.length ? data.details.join(" ") : data.error;
+    const error = new Error(message || `Error ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }

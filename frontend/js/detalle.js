@@ -1,37 +1,78 @@
-const id = Number(new URLSearchParams(location.search).get("id")) || 1; //modificar en backend para que ya no muestre 1
-const m = movies.find((x) => x.id === id) || movies[0];
-const pad = (n, l) => String(n).padStart(l, "0");
-const heart =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>';
-document.title = "Videoclub Nocturno — " + m.title;
-document.getElementById("layout").innerHTML = `
-            <div class="detail-poster" style="background-image:url(${m.image});--accent:${m.color}">
-                <span class="poster-rating">${m.rating}</span>
-                <div><small>UNA PELÍCULA DE</small><h1>${m.title}</h1><p>${m.tagline}</p></div>
-            </div>
-            <div class="detail-content">
-                <p class="eyebrow">Cinta Nº ${pad(m.id, 3)} — Archivo nocturno</p>
-                <h2>${m.title}</h2><p class="detail-tagline">“${m.tagline}”</p>
-                <div class="meta"><span>${m.year}</span><span>${m.genre}</span><span>${m.runtime}</span></div>
-                <h3>Sinopsis</h3>
-                <p class="synopsis">${m.synopsis}</p>
-                <h3>Reparto principal</h3>
-                <div class="cast">${m.cast.map((p) => "<span>" + p + "</span>").join("")}</div>
-                <div class="detail-actions">
-                  <button class="favorite-button" id="fav"></button>
-                  <button class="action-button action-edit" type="button" data-id="${m.id}" data-titulo="${m.title}">Modificar</button>
-                  <button class="action-button action-delete" type="button" data-id="${m.id}" data-titulo="${m.title}">Eliminar</button>
-                </div>
-            </div>`;
-const fav = document.getElementById("fav");
-function paintFav() {
-  const s = getFavs().includes(m.id);
-  fav.className = "favorite-button" + (s ? " saved" : "");
-  fav.innerHTML = heart + (s ? "Guardada en mi lista" : "Guardar en mi lista");
-  updateListCount();
+import { api } from "./api.js";
+import { h, showMessage } from "./dom.js";
+import { canEditMovie, paintPoster } from "./movie-display.js";
+import { currentUser, redirectForAccess, setListCount, setupNavigation } from "./navigation.js";
+
+const id = new URLSearchParams(location.search).get("id");
+const message = document.getElementById("detail-message");
+
+setupNavigation({ loadFavorites: false });
+
+async function setupActions(movie) {
+  const favorite = document.getElementById("fav");
+  const edit = document.getElementById("edit-movie");
+  const status = document.getElementById("favorite-message");
+  const user = await currentUser();
+
+  if (canEditMovie(user, movie)) {
+    edit.href = `movie-update.html?id=${encodeURIComponent(movie.id)}`;
+    edit.hidden = false;
+  }
+  if (!user) {
+    favorite.textContent = "Inicia sesión para guardar";
+    favorite.addEventListener("click", () => { location.href = "Login.html"; });
+    favorite.disabled = false;
+    return;
+  }
+
+  const favorites = await api("/favorites", { auth: true });
+  let saved = favorites.some((item) => item.id === movie.id);
+  let count = favorites.length;
+
+  function updateFavorite() {
+    favorite.textContent = saved ? "Quitar de mi lista" : "Guardar en mi lista";
+    favorite.classList.toggle("saved", saved);
+    favorite.setAttribute("aria-pressed", String(saved));
+    setListCount(count);
+  }
+
+  updateFavorite();
+  favorite.disabled = false;
+  favorite.addEventListener("click", async () => {
+    favorite.disabled = true;
+    showMessage(status);
+    try {
+      await api(`/favorites/${encodeURIComponent(movie.id)}`, { method: saved ? "DELETE" : "PUT", auth: true });
+      saved = !saved;
+      count += saved ? 1 : -1;
+      updateFavorite();
+    } catch (error) {
+      redirectForAccess(error);
+      showMessage(status, error.message);
+    } finally {
+      favorite.disabled = false;
+    }
+  });
 }
-fav.onclick = () => {
-  toggleFav(m.id);
-  paintFav();
-};
-paintFav();
+
+try {
+  if (!id) throw new Error("Selecciona una película del catálogo.");
+  const movie = await api(`/movies/${encodeURIComponent(id)}`);
+  document.title = `${movie.title} | Videoclub Nocturno`;
+  document.getElementById("movie-title").textContent = movie.title;
+  document.getElementById("movie-tagline").textContent = movie.tagline;
+  document.querySelector(".poster-rating").textContent = movie.rating;
+  document.querySelector(".poster-rating").hidden = !movie.rating;
+  document.getElementById("movie-meta").replaceChildren(...[movie.year, movie.genre, movie.runtime].filter(Boolean).map((text) => h("span", {}, text)));
+  document.querySelector(".synopsis").textContent = movie.synopsis || movie.description;
+  document.querySelector(".cast").replaceChildren(...movie.cast.map((person) => h("span", {}, person)));
+  paintPoster(document.querySelector(".detail-poster"), movie);
+  document.getElementById("layout").hidden = false;
+  showMessage(message);
+  setupActions(movie).catch((error) => {
+    redirectForAccess(error);
+    showMessage(document.getElementById("favorite-message"), error.message);
+  });
+} catch (error) {
+  showMessage(message, error.message);
+}

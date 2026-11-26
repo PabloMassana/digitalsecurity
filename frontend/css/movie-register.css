@@ -317,6 +317,7 @@ footer > span {
   width: 100%;
   padding: 0.8rem 1rem;
   background: #0b0613;
+  color: #fff;
   border: 1px solid var(--line);
   border-bottom: 2px solid var(--cyan);
   border-radius: 0;

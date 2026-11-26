@@ -15,3 +15,25 @@ export function say(msg, type = "ok") {
   b.className = msg ? "alert " + type : "";
   b.textContent = msg || "";
 }
+
+export function showMessage(element, message = "") {
+  element.textContent = message;
+  element.hidden = !message;
+}
+
+export function onSubmit(form, message, submit) {
+  const button = form.querySelector('button[type="submit"]');
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    showMessage(message);
+    try {
+      await submit(new FormData(form));
+    } catch (error) {
+      showMessage(message, error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}

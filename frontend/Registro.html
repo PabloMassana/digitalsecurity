@@ -73,21 +73,23 @@
             </p>
 
             <nav class="auth-tabs" aria-label="Tipo de acceso">
-              <a href="/login">Ya soy miembro</a>
-              <a href="/registro" class="active" aria-current="page"
+              <a href="Login.html">Ya soy miembro</a>
+              <a href="Registro.html" class="active" aria-current="page"
                 >Quiero registrarme</a
               >
             </nav>
 
             <!-- Conecta con tu backend: cambia action y method según tu API -->
-            <form class="auth-form" action="/registro" method="post">
+            <form class="auth-form" id="register-form" method="post">
               <label>
-                <span>Nombre de socio</span>
+                <span>Nombre de usuario</span>
                 <input
                   type="text"
-                  name="name"
-                  placeholder="¿Cómo te llamamos?"
-                  autocomplete="name"
+                  name="username"
+                  placeholder="Ej. nocturno86"
+                  autocomplete="username"
+                  pattern="[A-Za-z0-9_.\-]{3,30}"
+                  title="De 3 a 30 letras, números, puntos, guiones o guiones bajos"
                   required
                 />
               </label>
@@ -99,18 +101,19 @@
                   name="email"
                   placeholder="socio@nocturno.club"
                   autocomplete="email"
+                  maxlength="254"
                   required
                 />
               </label>
 
               <label>
-                <span>Contraseña</span>
+                <span>Contraseña (al menos 15 caracteres)</span>
                 <input
                   type="password"
                   name="password"
                   placeholder="••••••••"
                   autocomplete="new-password"
-                  minlength="6"
+                  minlength="15"
                   required
                 />
               </label>
@@ -123,7 +126,6 @@
                 >
               </label>
 
-              <!-- Mensaje de error del backend: quita el atributo hidden para mostrarlo -->
               <p class="auth-error" role="alert" hidden></p>
 
               <button class="auth-submit" type="submit">
@@ -136,7 +138,7 @@
 
             <p class="auth-switch">
               <span>¿Ya tienes tu carnet?</span>
-              <a href="/login">Inicia sesión</a>
+              <a href="Login.html">Inicia sesión</a>
             </p>
           </div>
 
@@ -147,5 +149,6 @@
         </section>
       </main>
     </div>
+    <script type="module" src="js/account.js"></script>
   </body>
 </html>
