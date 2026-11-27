@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explora el catálogo del Videoclub Nocturno."
+    />
+    <title>Catálogo | Videoclub Nocturno</title>
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/Catalogo.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <header class="site-header">
+        <a class="logo" href="Home.html" aria-label="Videoclub Nocturno, catálogo">
+          <span>VIDEOCLUB</span>
+          <strong>NOCTURNO</strong>
+        </a>
+        <nav aria-label="Navegación principal">
+          <a href="Home.html">Inicio</a>
+          <a href="Catalogo.html" aria-current="page">Catálogo</a>
+          <a href="Lista.html">Mi lista<span id="list-count"></span></a>
+          <a href="Admin-Usuario.html" data-admin-link hidden>Usuarios</a>
+          <a href="actualizar-usuario.html" data-profile-link hidden>Mi perfil</a>
+          <a href="Login.html" data-session-link>Entrar</a>
+        </nav>
+      </header>
+
+      <main class="page catalog-page">
+        <section class="page-title" aria-labelledby="catalog-title">
+          <p class="eyebrow">Pasillo 02 — Rebobina y elige</p>
+          <h1 id="catalog-title">El catálogo</h1>
+          <p id="movie-count" aria-live="polite">
+            Cintas esperando una noche libre.
+          </p>
+          <a class="primary-button" id="create-movie" href="movie-register.html" hidden>Crear película</a>
+        </section>
+
+        <section class="filter-bar" aria-label="Filtros del catálogo">
+          <label class="search-box">
+            <span class="filter-label">BUSCAR</span>
+            <input
+              id="movie-search"
+              type="search"
+              placeholder="Buscar título o género..."
+            />
+          </label>
+          <div class="filter-group">
+            <p>DECADA</p>
+            <button type="button" data-decade="all" aria-pressed="true">
+              Todas
+            </button>
+            <button type="button" data-decade="1970" aria-pressed="false">
+              70s
+            </button>
+            <button type="button" data-decade="1980" aria-pressed="false">
+              80s
+            </button>
+            <button type="button" data-decade="1990" aria-pressed="false">
+              90s
+            </button>
+          </div>
+          <label class="select-wrap">
+            <span>GÉNERO</span>
+            <select id="genre-filter">
+              <option value="">Todos</option>
+            </select>
+          </label>
+        </section>
+
+        <section
+          id="movie-grid"
+          class="movie-grid"
+          aria-label="Películas disponibles"
+        ></section>
+        <p id="empty-results" class="empty-results" role="status">
+          Cargando películas…
+        </p>
+      </main>
+
+
+      <footer>
+        <!-- VN =videoculb nocturo -->
+        <div class="footer-logo">VN</div>
+        <p>POR FAVOR, SÉ AMABLE.<br /><b>REBOBINA.</b></p>
+        <span>© 1989—2026<br />ABIERTO TODAS LAS NOCHES</span>
+      </footer>
+    </div>
+    <script type="module" src="js/catalogo.js"></script>
+  </body>
+</html>
