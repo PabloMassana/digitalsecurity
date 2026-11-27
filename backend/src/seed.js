@@ -13,16 +13,15 @@ async function seedUsers(db) {
         {username: "admin1", email: "admin@mail.com", role: "admin",  password: SEED_ADMIN_PASSWORD }
     ];
 
-    for (const u of users) {
-        const hashedPassword = await bcrypt.hash(u.password, 12);
-        await db.collection("users").updateOne(
-            { email: u.email }, 
-            {$set: { username: u.username, passwordHash: hashedPassword, role: u.role, updatedAt: new Date() },
-            $setOnInsert: { createdAt: new Date() }
-        }, 
-            { upsert: true }
-        );
-}
+    const collection = db.collection("users");
+    for (const { username, email, role, password } of users) {
+        if (await collection.findOne({ seedKey: role }, { projection: { _id: 1 } })) continue;
+        const now = new Date();
+        await collection.updateOne({ email }, {
+            $set: { seedKey: role },
+            $setOnInsert: { username, role, passwordHash: await bcrypt.hash(password, 12), createdAt: now, updatedAt: now }
+        }, { upsert: true });
+    }
 }
 
 async function seedMovies(db){
@@ -113,21 +112,18 @@ async function seedMovies(db){
   },
 ];
 
-// Quitamos id (lo asigna Mongo) e image (el póster se carga aparte)
-const movies = moviesRaw.map(({id, image, ...rest}) => rest);
-const seller = await db.collection("users").findOne({email: "v1@mail.com"});
+    const movies = db.collection("movies");
+    const seller = await db.collection("users").findOne({ seedKey: "seller" });
+    if (!seller) throw new Error("No existe el vendedor inicial: ejecuta primero seedUsers");
 
-if (!seller){
-    throw new Error("No existe el vendedor v1@mail.com: ejecuta primero seedUsers");
-}
-
-    for (const m of movies){
-        await db.collection("movies").updateOne(
-            {title: m.title, year: m.year},
-            { $set: { ...m, sellerId: seller._id, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() },},
-            {upsert: true}
-        );
-        console.log("Película lista:", m.title);
+    // La clave identifica la película aunque se edite el título o el año.
+    for (const { id: seedKey, image, ...movie } of moviesRaw) {
+        if (await movies.findOne({ seedKey }, { projection: { _id: 1 } })) continue;
+        const now = new Date();
+        await movies.updateOne({ title: movie.title, year: movie.year }, {
+            $set: { seedKey },
+            $setOnInsert: { ...movie, sellerId: seller._id, createdAt: now, updatedAt: now }
+        }, { upsert: true });
     }
 
 }

@@ -16,16 +16,17 @@
   <body>
     <div class="app">
       <header class="site-header">
-        <a class="logo" href="/" aria-label="Videoclub Nocturno, catálogo">
+        <a class="logo" href="Home.html" aria-label="Videoclub Nocturno, catálogo">
           <span>VIDEOCLUB</span>
           <strong>NOCTURNO</strong>
         </a>
         <nav aria-label="Navegación principal">
-          <a href="/" class="active">Inicio</a>
-          <a href="/catalogo">Catálogo</a>
-          <a href="/lista" aria-current="page">Mi lista (<span id="list-count">0</span>)</a>
-          <a href="/admin-usuario">Usuarios</a>
-          <a href="/login">Salir</a>
+          <a href="Home.html">Inicio</a>
+          <a href="Catalogo.html">Catálogo</a>
+          <a href="Lista.html" aria-current="page">Mi lista<span id="list-count"></span></a>
+          <a href="Admin-Usuario.html" data-admin-link hidden>Usuarios</a>
+          <a href="actualizar-usuario.html" data-profile-link hidden>Mi perfil</a>
+          <a href="Login.html" data-session-link>Entrar</a>
         </nav>
       </header>
 
@@ -36,14 +37,16 @@
           <p>Las cintas que no quieres devolver todavía.</p>
         </section>
 
-        <section class="empty tape-empty" aria-labelledby="empty-title">
+        <p id="list-message" role="status">Cargando tu lista…</p>
+        <section id="favorites-grid" class="movie-grid" aria-label="Películas favoritas"></section>
+        <section class="empty tape-empty" aria-labelledby="empty-title" hidden>
           <div class="tape-illustration" aria-hidden="true">
             <span></span>
             <span></span>
           </div>
           <h2 id="empty-title">Tu estantería está vacía</h2>
           <p>Explora el catálogo y guarda tus próximas sesiones nocturnas.</p>
-          <a class="primary-button" href="/Catalogo">Buscar una película</a>
+          <a class="primary-button" href="Catalogo.html">Buscar una película</a>
         </section>
       </main>
 
@@ -53,5 +56,6 @@
         <span>© 1989—2026<br />ABIERTO TODAS LAS NOCHES</span>
       </footer>
     </div>
+    <script type="module" src="js/lista.js"></script>
   </body>
 </html>

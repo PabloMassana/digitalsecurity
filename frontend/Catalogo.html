@@ -15,16 +15,17 @@
   <body>
     <div class="app">
       <header class="site-header">
-        <a class="logo" href="/" aria-label="Videoclub Nocturno, catálogo">
+        <a class="logo" href="Home.html" aria-label="Videoclub Nocturno, catálogo">
           <span>VIDEOCLUB</span>
           <strong>NOCTURNO</strong>
         </a>
         <nav aria-label="Navegación principal">
-          <a href="/">Inicio</a>
-          <a href="/catalogo" aria-current="page">Catálogo</a>
-          <a href="/lista">Mi lista (<span id="list-count">0</span>)</a>
-          <a href="/admin-usuario">Usuarios</a>
-          <a href="/login">Salir</a>
+          <a href="Home.html">Inicio</a>
+          <a href="Catalogo.html" aria-current="page">Catálogo</a>
+          <a href="Lista.html">Mi lista<span id="list-count"></span></a>
+          <a href="Admin-Usuario.html" data-admin-link hidden>Usuarios</a>
+          <a href="actualizar-usuario.html" data-profile-link hidden>Mi perfil</a>
+          <a href="Login.html" data-session-link>Entrar</a>
         </nav>
       </header>
 
@@ -35,6 +36,7 @@
           <p id="movie-count" aria-live="polite">
             Cintas esperando una noche libre.
           </p>
+          <a class="primary-button" id="create-movie" href="movie-register.html" hidden>Crear película</a>
         </section>
 
         <section class="filter-bar" aria-label="Filtros del catálogo">
@@ -73,49 +75,12 @@
           id="movie-grid"
           class="movie-grid"
           aria-label="Películas disponibles"
-        >
-          <template id="movie-card-template">
-            <article class="movie-card">
-              <div class="vhs-sleeve">
-                <div class="tape" aria-hidden="true">
-                  <span class="reel"></span>
-                  <b>Video Home System</b>
-                  <span class="reel"></span>
-                </div>
-                <div class="card-art">
-                  <p class="year-stamp"></p>
-                  <div>
-                    <h2></h2>
-                  </div>
-                </div>
-              </div>
-              <div class="card-info">
-                <div>
-                  <p class="card-tagline"></p>
-                  <h3 class="card-title"></h3>
-                  <p class="movie-meta"></p>
-                  <p class="card-synopsis"></p>
-                </div>
-              </div>
-            </article>
-          </template>
-        </section>
-        <p id="empty-results" class="empty-results" hidden>
-          No hay películas que coincidan con los filtros.
+        ></section>
+        <p id="empty-results" class="empty-results" role="status">
+          Cargando películas…
         </p>
       </main>
 
-      <div class="acciones-pelicula">
-        <button
-          class="btn-lista"
-          type="button"
-          data-id="123"
-          data-titulo="Nombre de la película"
-          aria-pressed="false"
-        >
-          <span class="btn-lista__texto">Agregar pelicula</span>
-        </button>
-      </div>
 
       <footer>
         <!-- VN =videoculb nocturo -->
@@ -124,6 +89,6 @@
         <span>© 1989—2026<br />ABIERTO TODAS LAS NOCHES</span>
       </footer>
     </div>
-    <script type="module" src="js/pagina-catalogo.js"></script>
+    <script type="module" src="js/catalogo.js"></script>
   </body>
 </html>

@@ -8,6 +8,7 @@ const { rateLimit } = require("express-rate-limit");
 const authRoutes = require("./routes/auth.js");
 const movieRoutes = require("./routes/movies.js");
 const adminRoutes = require("./routes/admin.js");
+const favoriteRoutes = require("./routes/favorites.js");
 const { UPLOAD_DIR } = require("./middleware/upload.js");
 const errorHandler = require("./middleware/errorHandler.js");
 
@@ -58,6 +59,7 @@ app.get("/health", (req, res) => res.status(200).json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/movies", movieRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/favorites", favoriteRoutes);
 
 // Imagenes subidas por los vendedores. Helmet pone CORP same-origin; las imagenes
 // deben poder cargarse desde el frontend (otro puerto), por eso se relaja solo aqui.

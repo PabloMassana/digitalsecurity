@@ -25,21 +25,44 @@
       </svg>
       <div class="grain"></div>
       <header class="site-header">
-        <a class="logo" href="/" aria-label="Ir al inicio"
+        <a class="logo" href="Home.html" aria-label="Ir al inicio"
           ><span>VIDEOCLUB</span><strong>NOCTURNO</strong></a
         >
         <nav aria-label="Navegación principal">
-          <a href="/">Inicio</a>
-          <a href="/catalogo">Catálogo</a>
-          <a href="/lista">Mi lista (<span id="list-count">0</span>)</a>
-          <a href="/admin-usuario">Usuarios</a>
-          <a href="/login">Salir</a>
+          <a href="Home.html">Inicio</a>
+          <a href="Catalogo.html">Catálogo</a>
+          <a href="Lista.html">Mi lista<span id="list-count"></span></a>
+          <a href="Admin-Usuario.html" data-admin-link hidden>Usuarios</a>
+          <a href="actualizar-usuario.html" data-profile-link hidden>Mi perfil</a>
+          <a href="Login.html" data-session-link>Entrar</a>
         </nav>
         <!-- <button class="crt-toggle on" onclick="toggleCRT(this)"><span class="toggle-light"></span> CRT ON</button> -->
       </header>
       <main class="detail-page">
-        <a class="back-button" href="/catalogo">← VOLVER AL PASILLO</a>
-        <div class="detail-layout" id="layout"></div>
+        <a class="back-button" href="Catalogo.html">← VOLVER AL PASILLO</a>
+        <p id="detail-message" role="status">Cargando película…</p>
+        <div class="detail-layout" id="layout" hidden>
+          <div class="detail-poster">
+            <span class="poster-rating"></span>
+            <div>
+              <small>VIDEOTECA NOCTURNA</small>
+              <h1 id="movie-title"></h1>
+              <p id="movie-tagline"></p>
+            </div>
+          </div>
+          <div class="detail-content">
+            <div class="meta" id="movie-meta"></div>
+            <h2>Sinopsis</h2>
+            <p class="synopsis"></p>
+            <h3>Reparto principal</h3>
+            <div class="cast"></div>
+            <div class="detail-actions">
+              <button class="favorite-button" id="fav" type="button" aria-pressed="false" disabled>Guardar en mi lista</button>
+              <a class="action-button action-edit" id="edit-movie" href="movie-update.html" hidden>Modificar</a>
+            </div>
+            <p id="favorite-message" role="status" hidden></p>
+          </div>
+        </div>
       </main>
       <footer>
         <div class="footer-logo">VN</div>
@@ -47,8 +70,7 @@
         <span>© 1989—2026<br />ABIERTO TODAS LAS NOCHES</span>
       </footer>
     </div>
-
-    <script  type="module" src="js/detalle.js"></script>
     <script src="js/crt.js"></script>
+    <script type="module" src="js/detalle.js"></script>
   </body>
 </html>

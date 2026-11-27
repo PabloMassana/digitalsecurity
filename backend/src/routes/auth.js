@@ -1,11 +1,12 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { ObjectId } = require("mongodb");
 const { randomBytes } = require("node:crypto");
 const { rateLimit } = require("express-rate-limit");
 const { getDb } = require("../db.js");
-const { validateRegister, validateLogin } = require("../middleware/validate.js");
-const { JWT_ISSUER, JWT_AUDIENCE } = require("../middleware/auth.js");
+const { validateRegister, validateLogin, validateUser } = require("../middleware/validate.js");
+const { requireAuth, JWT_ISSUER, JWT_AUDIENCE } = require("../middleware/auth.js");
 
 const router = express.Router();
 const BCRYPT_ROUNDS = 12;
@@ -107,6 +108,36 @@ router.post("/login", authLimiter, validateLogin, async (req, res, next) => {
       expiresIn: process.env.JWT_EXPIRES_IN || "1h",
       user: publicUser(user)
     });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/me", requireAuth, (req, res) => res.json(req.user));
+
+router.put("/me", requireAuth, validateUser({ partial: true, profile: true }), async (req, res, next) => {
+  try {
+    const { password, currentPassword, ...changes } = req.validatedUser;
+    const users = getDb().collection("users");
+    const filter = { _id: new ObjectId(req.user.id) };
+
+    if (password) {
+      const user = await users.findOne(filter, { projection: { passwordHash: 1 } });
+      if (!user?.passwordHash || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+        return res.status(400).json({ error: "La contraseña actual es incorrecta." });
+      }
+      // Impide que dos cambios simultáneos reutilicen la misma contraseña anterior.
+      filter.passwordHash = user.passwordHash;
+      changes.passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    }
+
+    changes.updatedAt = new Date();
+    const updated = await users.findOneAndUpdate(filter, { $set: changes }, {
+      returnDocument: "after",
+      projection: { username: 1, email: 1, role: 1 }
+    });
+    if (!updated) return res.status(409).json({ error: "La cuenta cambió. Vuelve a cargar el perfil." });
+    return res.json({ ok: true, user: publicUser(updated) });
   } catch (error) {
     return next(error);
   }

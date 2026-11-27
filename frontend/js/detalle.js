@@ -1,64 +1,78 @@
 import { api } from "./api.js";
+import { h, showMessage } from "./dom.js";
+import { canEditMovie, paintPoster } from "./movie-display.js";
+import { currentUser, redirectForAccess, setListCount, setupNavigation } from "./navigation.js";
 
-const pad = (n, l) => String(n).padStart(l, "0");
 const id = new URLSearchParams(location.search).get("id");
+const message = document.getElementById("detail-message");
 
-function getFavs() {
-  try { return JSON.parse(localStorage.getItem("ds-favs")) || []; } catch { return []; }
-}
-function toggleFav(movieId) {
-  const favs = getFavs();
-  const i = favs.indexOf(movieId);
-  if (i >= 0) favs.splice(i, 1); else favs.push(movieId);
-  localStorage.setItem("ds-favs", JSON.stringify(favs));
-}
+setupNavigation({ loadFavorites: false });
 
-const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l7.8 7.8l1.1 1.1l1.1-1.1l7.8-7.8a5.5 5.5 0 0 0 .-1.7-7.8Z"/></svg>';
+async function setupActions(movie) {
+  const favorite = document.getElementById("fav");
+  const edit = document.getElementById("edit-movie");
+  const status = document.getElementById("favorite-message");
+  const user = await currentUser();
 
-async function init() {
-  let m;
-  try {
-    m = await api(`/movies/${id}`);
-  } catch (err) {
-    document.getElementById("layout").innerHTML = `<p>No se encontró la película.</p>`;
+  if (canEditMovie(user, movie)) {
+    edit.href = `movie-update.html?id=${encodeURIComponent(movie.id)}`;
+    edit.hidden = false;
+  }
+  if (!user) {
+    favorite.textContent = "Inicia sesión para guardar";
+    favorite.addEventListener("click", () => { location.href = "Login.html"; });
+    favorite.disabled = false;
     return;
   }
 
-  document.title = "Videoclub Nocturno — " + m.title;
-  const imgUrl = m.image ? `${location.protocol}//${location.hostname}:5000/uploads/${m.image}` : "";
+  const favorites = await api("/favorites", { auth: true });
+  let saved = favorites.some((item) => item.id === movie.id);
+  let count = favorites.length;
 
-  document.getElementById("layout").innerHTML = `
-    <div class="detail-poster" style="background-image:url(${imgUrl});--accent:${m.color || "#ff2e88"}">
-      <span class="poster-rating">${m.rating || ""}</span>
-      <div><small>UNA PELÍCULA DE</small><h1>${m.title}</h1><p>${m.tagline || ""}</p></div>
-    </div>
-    <div class="detail-content">
-      <p class="eyebrow">Archivo nocturno</p>
-      <h2>${m.title}</h2><p class="detail-tagline">"${m.tagline || ""}"</p>
-      <div class="meta"><span>${m.year}</span><span>${m.genre}</span><span>${m.runtime}</span></div>
-      <h3>Sinopsis</h3>
-      <p class="synopsis">${m.synopsis}</p>
-      <h3>Reparto principal</h3>
-      <div class="cast">${(m.cast || []).map((p) => "<span>" + p + "</span>").join("")}</div>
-      <button class="favorite-button" id="fav"></button>
-    </div>
-    <div class="ticket">
-      <div class="ticket-top"><span>VIDEOCLUB NOCTURNO</span><b>ADMIT ONE</b></div>
-      <div class="ticket-main"><small>SESIÓN ESPECIAL</small><h3>${m.title}</h3>
-        <div><p>FECHA<br><b>HOY</b></p><p>HORA<br><b>23:45</b></p><p>SALA<br><b>03</b></p></div>
-      </div>
-      <div class="barcode">||| || |||| | ||| || ||||</div>
-      <small class="ticket-id">VN-${m.year}</small>
-    </div>`;
-
-  const fav = document.getElementById("fav");
-  function paintFav() {
-    const saved = getFavs().includes(m.id);
-    fav.className = "favorite-button" + (saved ? " saved" : "");
-    fav.innerHTML = heart + (saved ? "Guardada en mi lista" : "Guardar en mi lista");
+  function updateFavorite() {
+    favorite.textContent = saved ? "Quitar de mi lista" : "Guardar en mi lista";
+    favorite.classList.toggle("saved", saved);
+    favorite.setAttribute("aria-pressed", String(saved));
+    setListCount(count);
   }
-  fav.onclick = () => { toggleFav(m.id); paintFav(); };
-  paintFav();
+
+  updateFavorite();
+  favorite.disabled = false;
+  favorite.addEventListener("click", async () => {
+    favorite.disabled = true;
+    showMessage(status);
+    try {
+      await api(`/favorites/${encodeURIComponent(movie.id)}`, { method: saved ? "DELETE" : "PUT", auth: true });
+      saved = !saved;
+      count += saved ? 1 : -1;
+      updateFavorite();
+    } catch (error) {
+      redirectForAccess(error);
+      showMessage(status, error.message);
+    } finally {
+      favorite.disabled = false;
+    }
+  });
 }
 
-init();
+try {
+  if (!id) throw new Error("Selecciona una película del catálogo.");
+  const movie = await api(`/movies/${encodeURIComponent(id)}`);
+  document.title = `${movie.title} | Videoclub Nocturno`;
+  document.getElementById("movie-title").textContent = movie.title;
+  document.getElementById("movie-tagline").textContent = movie.tagline;
+  document.querySelector(".poster-rating").textContent = movie.rating;
+  document.querySelector(".poster-rating").hidden = !movie.rating;
+  document.getElementById("movie-meta").replaceChildren(...[movie.year, movie.genre, movie.runtime].filter(Boolean).map((text) => h("span", {}, text)));
+  document.querySelector(".synopsis").innerHTML = movie.synopsis || movie.description;
+  document.querySelector(".cast").replaceChildren(...movie.cast.map((person) => h("span", {}, person)));
+  paintPoster(document.querySelector(".detail-poster"), movie);
+  document.getElementById("layout").hidden = false;
+  showMessage(message);
+  setupActions(movie).catch((error) => {
+    redirectForAccess(error);
+    showMessage(document.getElementById("favorite-message"), error.message);
+  });
+} catch (error) {
+  showMessage(message, error.message);
+}

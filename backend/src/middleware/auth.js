@@ -33,7 +33,7 @@ function requireAuth(req, res, next) {
 
     getDb().collection("users").findOne(
       { _id: new ObjectId(payload.sub) },
-      { projection: { passwordHash: 0 } }
+      { projection: { username: 1, email: 1, role: 1 } }
     ).then((user) => {
       if (!user || !VALID_ROLES.has(user.role)) {
         return res.status(401).json({ error: "La cuenta asociada al token no existe o no es valida." });
