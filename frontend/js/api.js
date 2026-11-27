@@ -1,7 +1,7 @@
 import { Session } from "./session.js";
 import { mock } from "./mock.js";
 
-export const CONFIG = { API: "/api", MOCK: true };   // MOCK = false cuando el backend responda
+export const CONFIG = { API: `${location.protocol}//${location.hostname}:5000/api`, MOCK: false };
 
 export async function api(path, { method = "GET", body } = {}) {
   if (CONFIG.MOCK) return mock(path, method, body);
