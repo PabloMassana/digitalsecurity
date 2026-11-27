@@ -2,9 +2,9 @@ services:
   mongo:
     image: mongo:4.4
     restart: unless-stopped
+    ports:
+      - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
       APP_DB: ${DB_NAME}
       APP_USER: ${MONGO_APP_USER}
       APP_PASSWORD: ${MONGO_APP_PASSWORD}
@@ -34,10 +34,9 @@ services:
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
       UPLOAD_DIR: /app/uploads
-
     volumes:
       - uploads_data:/app/uploads
-            ports:
+    ports:
       - "5001:5000"
 
 volumes:
